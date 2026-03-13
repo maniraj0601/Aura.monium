@@ -18,7 +18,12 @@ const DECAY         = 0.88;
 export function useTilt() {
   const [gain, setGain]       = useState(0);
   const [degrees, setDegrees] = useState(null);
-  const [status, setStatus]   = useState('unavailable');
+  // Detect initial status synchronously so no setState fires inside useEffect
+  const [status, setStatus]   = useState(() => {
+    if (!window.DeviceOrientationEvent) return 'unavailable';
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') return 'needs-permission';
+    return 'still';
+  });
 
   const gainRef          = useRef(0);
   const prevBetaRef      = useRef(null);
@@ -42,16 +47,9 @@ export function useTilt() {
 
   // ── DeviceOrientation ───────────────────────────────────────────────────
   useEffect(() => {
-    if (!window.DeviceOrientationEvent) {
-      setStatus('unavailable');
-      return;
-    }
-
-    // iOS 13+ requires explicit permission
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-      setStatus('needs-permission');
-      return;
-    }
+    // Initial status is set by the useState initializer above — no setStatus here
+    if (!window.DeviceOrientationEvent) return;
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') return;
 
     function handleOrientation(e) {
       const beta = e.beta;
@@ -84,7 +82,6 @@ export function useTilt() {
       prevBetaRef.current = beta;
     }
 
-    setStatus('still');
     window.addEventListener('deviceorientation', handleOrientation);
     return () => window.removeEventListener('deviceorientation', handleOrientation);
   }, []);
