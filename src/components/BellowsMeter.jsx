@@ -41,7 +41,7 @@ export default function BellowsMeter({ gain, degrees, status, onRequestPermissio
 
       {(status === 'unavailable' || status === 'still') && (
         <span className="tilde-hint">
-          no sensor — hold <kbd className="tilde-key">~</kbd>
+          hold <kbd className="tilde-key">~</kbd> to pump
         </span>
       )}
     </div>
