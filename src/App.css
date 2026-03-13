@@ -1,0 +1,221 @@
+/* ── Reset & base ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0d0d0d;
+  color: #c8a96e;
+  font-family: Georgia, 'Times New Roman', serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── App shell ─────────────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 32px 20px;
+  width: 100%;
+}
+
+/* ── Logo ──────────────────────────────────────────────────────────────── */
+.logo-header { text-align: center; }
+
+.logo-text {
+  font-size: 32px;
+  letter-spacing: 3px;
+  color: #c8a96e;
+  font-weight: normal;
+}
+
+.logo-dot {
+  color: #e8c97e;
+  font-style: italic;
+}
+
+.logo-tagline {
+  font-size: 10px;
+  color: #555;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-family: monospace;
+  margin-top: 6px;
+}
+
+/* ── Bellows Meter ─────────────────────────────────────────────────────── */
+.bellows-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 10px;
+  padding: 12px 20px;
+  width: 100%;
+  max-width: 620px;
+  flex-wrap: wrap;
+}
+
+.bellows-label {
+  font-size: 10px;
+  color: #555;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: monospace;
+  white-space: nowrap;
+}
+
+.bellows-track {
+  flex: 1;
+  height: 8px;
+  background: #1a1a1a;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.bellows-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #c8a96e44, #c8a96e, #e8d89e);
+  border-radius: 4px;
+  transition: width 0.05s linear;
+}
+
+.bellows-degrees {
+  font-size: 11px;
+  color: #c8a96e;
+  font-family: monospace;
+  white-space: nowrap;
+  min-width: 32px;
+  text-align: right;
+}
+
+.bellows-status {
+  font-size: 10px;
+  font-family: monospace;
+  letter-spacing: 1px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.status-pumping  { background: #c8a96e22; color: #c8a96e;  border: 1px solid #c8a96e44; }
+.status-tilde    { background: #c8a96e22; color: #c8a96e;  border: 1px solid #c8a96e44; }
+.status-closed   { background: #ff444422; color: #ff7755;  border: 1px solid #ff444444; }
+.status-still    { background: #22222200; color: #555;     border: 1px solid #333; }
+.status-unavailable { background: transparent; color: #444; border: 1px solid #2a2a2a; }
+
+.tilt-permission-btn {
+  font-size: 11px;
+  font-family: monospace;
+  padding: 4px 12px;
+  background: #c8a96e22;
+  color: #c8a96e;
+  border: 1px solid #c8a96e66;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tilt-permission-btn:hover { background: #c8a96e33; }
+
+.tilde-hint {
+  font-size: 10px;
+  color: #444;
+  font-family: monospace;
+  white-space: nowrap;
+}
+
+.tilde-key {
+  display: inline-block;
+  background: #1a1a1a;
+  border: 1px solid #c8a96e44;
+  border-radius: 3px;
+  padding: 0 5px;
+  font-size: 11px;
+  color: #c8a96e;
+  font-family: monospace;
+}
+
+/* ── Keyboard outer ────────────────────────────────────────────────────── */
+.keyboard-outer {
+  background: #0a0a0a;
+  border: 1px solid #1e1e1e;
+  border-radius: 14px;
+  padding: 20px 20px 16px;
+}
+
+/* Keyboard container — fixed 528px wide (7 white keys × 76px − 4px) */
+.keyboard {
+  position: relative;
+  width: 528px;
+  height: 148px;
+}
+
+/* ── White keys ────────────────────────────────────────────────────────── */
+.wk {
+  position: absolute;
+  bottom: 0;
+  width: 72px;
+  height: 148px;
+  background: linear-gradient(180deg, #1c1c1c 0%, #141414 100%);
+  border: 1px solid #c8a96e33;
+  border-radius: 4px 4px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.06s, box-shadow 0.06s;
+}
+
+.wk.active {
+  background: linear-gradient(180deg, #c8a96e 0%, #9a7a40 100%);
+  box-shadow: 0 0 22px #c8a96e55, inset 0 2px 4px rgba(255,255,255,0.08);
+  border-color: #e8d89e;
+}
+
+.wk .key-kb { font-size: 15px; font-weight: bold; color: #c8a96e; font-family: monospace; }
+.wk .key-en { font-size: 9px;  color: #444;       font-family: monospace; margin-top: 2px; }
+.wk .key-in { font-size: 10px; color: #c8a96e66; }
+
+.wk.active .key-kb { color: #0d0d0d; }
+.wk.active .key-en { color: rgba(13,13,13,0.6); }
+.wk.active .key-in { color: #0d0d0d; font-weight: bold; }
+
+/* ── Black keys ────────────────────────────────────────────────────────── */
+.bk {
+  position: absolute;
+  top: 0;
+  width: 46px;
+  height: 96px;
+  background: linear-gradient(180deg, #0c0c0c 0%, #050505 100%);
+  border: 1px solid #c8a96e22;
+  border-radius: 3px 3px 7px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 7px;
+  z-index: 2;
+  box-shadow: 2px 5px 12px rgba(0,0,0,0.8);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.06s, box-shadow 0.06s;
+}
+
+.bk.active {
+  background: linear-gradient(180deg, #c8a96e 0%, #9a7a40 100%);
+  box-shadow: 0 0 18px #c8a96e77;
+  border-color: #e8d89e;
+}
+
+.bk .key-kb { font-size: 12px; font-weight: bold; color: #c8a96e77; font-family: monospace; }
+.bk .key-in { font-size: 9px;  color: #c8a96e44; }
+
+.bk.active .key-kb { color: #0d0d0d; }
+.bk.active .key-in { color: rgba(13,13,13,0.7); }
