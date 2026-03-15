@@ -6,6 +6,8 @@ const MAX_VELOCITY  = 5;
 const LID_THRESHOLD = 20;
 // Exponential decay multiplier per animation frame (~16ms)
 const DECAY         = 0.88;
+// Duration (ms) for ~ key to ramp from 0 → 1 (parabolic ease-in)
+const TILDE_RAMP_MS = 1400;
 
 // status values:
 //   'unavailable'      — DeviceOrientationEvent not supported
@@ -28,13 +30,22 @@ export function useTilt() {
   const gainRef          = useRef(0);
   const prevBetaRef      = useRef(null);
   const tildeHeldRef     = useRef(false);
+  const tildeStartRef    = useRef(null);   // virtual start time for parabolic ramp
   const orientationReady = useRef(false);
 
-  // ── Continuous decay loop ───────────────────────────────────────────────
+  // ── Continuous decay / tilde ramp loop ─────────────────────────────────
   useEffect(() => {
     let rafId;
-    function tick() {
-      if (!tildeHeldRef.current && gainRef.current > 0) {
+    function tick(ts) {
+      if (tildeHeldRef.current) {
+        // Parabolic ease-in: slow start, accelerates — t² over TILDE_RAMP_MS
+        const elapsed = ts - tildeStartRef.current;
+        const t = Math.min(elapsed / TILDE_RAMP_MS, 1);
+        const g = t * t;
+        gainRef.current = g;
+        setGain(g);
+      } else if (gainRef.current > 0) {
+        // Exponential decay gives a bouncy, cushiony falloff on release
         gainRef.current *= DECAY;
         if (gainRef.current < 0.01) gainRef.current = 0;
         setGain(gainRef.current);
@@ -51,11 +62,19 @@ export function useTilt() {
     if (!window.DeviceOrientationEvent) return;
     if (typeof DeviceOrientationEvent.requestPermission === 'function') return;
 
+    // If no real sensor fires within 3 s, downgrade to 'unavailable'
+    const noSensorTimer = setTimeout(() => {
+      if (!orientationReady.current) setStatus('unavailable');
+    }, 3000);
+
     function handleOrientation(e) {
       const beta = e.beta;
       if (beta === null) return;
 
-      orientationReady.current = true;
+      if (!orientationReady.current) {
+        orientationReady.current = true;
+        clearTimeout(noSensorTimer);
+      }
       const absBeta = Math.abs(beta);
       setDegrees(Math.round(absBeta));
 
@@ -83,7 +102,10 @@ export function useTilt() {
     }
 
     window.addEventListener('deviceorientation', handleOrientation);
-    return () => window.removeEventListener('deviceorientation', handleOrientation);
+    return () => {
+      clearTimeout(noSensorTimer);
+      window.removeEventListener('deviceorientation', handleOrientation);
+    };
   }, []);
 
   // ── iOS permission request ──────────────────────────────────────────────
@@ -104,9 +126,11 @@ export function useTilt() {
     function onDown(e) {
       if (e.key !== '`' && e.key !== '~') return;
       if (e.repeat) return;
-      tildeHeldRef.current = true;
-      gainRef.current      = 1;
-      setGain(1);
+      // Compute a virtual start time so the ramp begins from the current gain
+      // (prevents a gain jump/click when re-pressing while still decaying)
+      const currentT = Math.sqrt(gainRef.current); // inverse of t²
+      tildeStartRef.current = performance.now() - currentT * TILDE_RAMP_MS;
+      tildeHeldRef.current  = true;
       setStatus('tilde');
     }
     function onUp(e) {

@@ -38,7 +38,7 @@ export function useAudio() {
 
     // Short attack to avoid clicks
     gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(tiltGain * BASE_GAIN, ctx.currentTime + 0.05);
+    gain.gain.linearRampToValueAtTime(tiltGain * BASE_GAIN, ctx.currentTime + 0.025);
 
     osc.connect(filter);
     filter.connect(gain);
@@ -56,8 +56,8 @@ export function useAudio() {
     const now = ctx.currentTime;
     node.gain.gain.cancelScheduledValues(now);
     node.gain.gain.setValueAtTime(node.gain.gain.value, now);
-    node.gain.gain.linearRampToValueAtTime(0, now + 0.15); // short release
-    node.osc.stop(now + 0.15);
+    node.gain.gain.linearRampToValueAtTime(0, now + 0.06); // quick clean release
+    node.osc.stop(now + 0.06);
     delete activeRef.current[key];
   }, []);
 

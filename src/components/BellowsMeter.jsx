@@ -5,12 +5,12 @@
 //   onRequestPermission {function} called when iOS permission button clicked
 
 const STATUS_LABEL = {
-  unavailable:       'no sensor',
-  'needs-permission': 'tap to enable tilt',
-  closed:            'lid closed',
-  pumping:           '● pumping',
-  still:             'still',
-  tilde:             '~ held',
+  unavailable:        'no sensor',
+  'needs-permission': 'tap ↓',
+  closed:             'closed',
+  pumping:            '● active',
+  still:              'still',
+  tilde:              '~ held',
 };
 
 export default function BellowsMeter({ gain, degrees, status, onRequestPermission }) {
@@ -18,32 +18,40 @@ export default function BellowsMeter({ gain, degrees, status, onRequestPermissio
 
   return (
     <div className="bellows-meter">
-      <span className="bellows-label">Bellows</span>
 
-      <div className="bellows-track">
-        <div className="bellows-fill" style={{ width: `${fillPct}%` }} />
+      {/* ── top: label + status ── */}
+      <div className="bellows-top">
+        <span className="bellows-label">Bellows</span>
+        {status === 'needs-permission' ? (
+          <button className="tilt-permission-btn" onClick={onRequestPermission}>
+            Enable Tilt
+          </button>
+        ) : (
+          <span className={`bellows-status status-${status}`}>
+            {STATUS_LABEL[status] ?? status}
+          </span>
+        )}
       </div>
 
-      {degrees !== null
-        ? <span className="bellows-degrees">{degrees}°</span>
-        : <span className="bellows-degrees">—</span>
-      }
+      {/* ── vertical fill bar ── */}
+      <div className="bellows-track">
+        <div className="bellows-fill" style={{ height: `${fillPct}%` }} />
+      </div>
 
-      {status === 'needs-permission' ? (
-        <button className="tilt-permission-btn" onClick={onRequestPermission}>
-          Enable Tilt
-        </button>
-      ) : (
-        <span className={`bellows-status status-${status}`}>
-          {STATUS_LABEL[status] ?? status}
+      {/* ── bottom: degrees + hint ── */}
+      <div className="bellows-bottom">
+        <span className="bellows-degrees">
+          {degrees !== null ? `${degrees}°` : '—'}
         </span>
-      )}
+        {/* always reserve space so track height stays stable */}
+        <span
+          className="tilde-hint"
+          style={{ visibility: (status === 'unavailable' || status === 'still') ? 'visible' : 'hidden' }}
+        >
+          hold <kbd className="tilde-key">~</kbd>
+        </span>
+      </div>
 
-      {(status === 'unavailable' || status === 'still') && (
-        <span className="tilde-hint">
-          hold <kbd className="tilde-key">~</kbd> to pump
-        </span>
-      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Logo          from './components/Logo';
 import BellowsMeter  from './components/BellowsMeter';
 import Keyboard      from './components/Keyboard';
+import SongGuide     from './components/SongGuide';
 import { useAudio }  from './hooks/useAudio';
 import { useTilt }   from './hooks/useTilt';
 import { KEY_MAP_BY_KEY } from './constants/notes';
@@ -67,13 +68,18 @@ export default function App() {
   return (
     <div className="app">
       <Logo />
-      <BellowsMeter
-        gain={gain}
-        degrees={degrees}
-        status={status}
-        onRequestPermission={requestPermission}
-      />
-      <Keyboard activeKeys={activeKeys} />
+      <div className="instrument-row">
+        <BellowsMeter
+          gain={gain}
+          degrees={degrees}
+          status={status}
+          onRequestPermission={requestPermission}
+        />
+        <div className="keyboard-center">
+          <Keyboard activeKeys={activeKeys} />
+        </div>
+        <SongGuide />
+      </div>
     </div>
   );
 }
